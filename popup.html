@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nostr-Solid Auth</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 16px;
+      background: linear-gradient(135deg, #fef5ff 0%, #f0f9ff 100%);
+    }
+
+    .header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e9d5ff;
+    }
+
+    h1 {
+      font-size: 18px;
+      color: #6b21a8;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #9333ea;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e9d5ff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(168, 85, 247, 0.08);
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #7c3aed;
+      font-size: 14px;
+    }
+
+    .identity {
+      background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .identity-label {
+      font-weight: 600;
+      color: #7c2d12;
+      margin-bottom: 4px;
+    }
+
+    .identity-value {
+      font-family: monospace;
+      color: #475569;
+      word-break: break-all;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 4px 6px;
+      border-radius: 4px;
+      margin-top: 4px;
+    }
+
+    .did-label {
+      margin-top: 10px;
+      font-weight: 600;
+      color: #0c4a6e;
+      margin-bottom: 4px;
+    }
+
+    .settings-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+
+    .settings-label {
+      font-size: 13px;
+      color: #6b21a8;
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .trusted-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .trusted-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      margin: 6px 0;
+      background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .trusted-origin {
+      color: #475569;
+      font-family: monospace;
+      flex: 1;
+    }
+
+    .btn-remove {
+      background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+      background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #a78bfa;
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .footer {
+      font-size: 11px;
+      color: #9333ea;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .footer a {
+      color: #7c3aed;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔐 Nostr-Solid Auth</h1>
+    <div class="subtitle">Zero-redirect authentication</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Identity</div>
+    <div class="identity" id="identity">
+      <div class="identity-label">Nostr Public Key:</div>
+      <div class="identity-value" id="pubkey">Not connected</div>
+      <div class="did-label">DID:</div>
+      <div class="identity-value" id="did">did:nostr:...</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Settings</div>
+    <div class="settings-item">
+      <div class="settings-label">Auto-sign trusted sites</div>
+      <label class="toggle">
+        <input type="checkbox" id="autoSign">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Trusted Sites</div>
+    <div class="trusted-list" id="trustedList">
+      <div class="empty-state">No trusted sites yet</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="https://github.com/JavaScriptSolidServer/nostr-solid-auth" target="_blank">View on GitHub</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
